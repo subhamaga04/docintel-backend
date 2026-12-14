@@ -13,45 +13,73 @@ logger = logging.getLogger("app.exceptions")
 
 
 class AppError(Exception):
-    """Base application error mapped cleanly to an HTTP ErrorResponse."""
+    """Base domain exception mapped to our unified JSON error envelope."""
 
     def __init__(
         self,
-        code: str,
         message: str,
-        status_code: int = status.HTTP_500_INTERNAL_SERVER_ERROR,
+        code: str,
+        status_code: int = 500,
+        retryable: bool = False,
     ) -> None:
         super().__init__(message)
-        self.code = code
         self.message = message
+        self.code = code
         self.status_code = status_code
+        self.retryable = retryable
 
 
 class UpstreamLLMError(AppError):
     def __init__(
         self,
         message: str = "Upstream LLM provider returned an error.",
-        status_code: int = status.HTTP_502_BAD_GATEWAY,
-        code: str = "UPSTREAM_LLM_ERROR",
+        status_code: int = 502,
+        retryable: bool = False,
     ) -> None:
-        super().__init__(code=code, message=message, status_code=status_code)
-
-
-class UpstreamTimeoutError(UpstreamLLMError):
-    def __init__(self, message: str = "Upstream LLM provider timed out.") -> None:
         super().__init__(
             message=message,
-            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
-            code="UPSTREAM_TIMEOUT",
+            code="UPSTREAM_LLM_ERROR",
+            status_code=status_code,
+            retryable=retryable,
         )
 
 
-class UpstreamRateLimitError(UpstreamLLMError):
-    def __init__(self, message: str = "Upstream LLM rate limit exceeded.") -> None:
+class UpstreamTimeoutError(AppError):
+    def __init__(
+        self,
+        message: str = "Upstream LLM provider timed out.",
+    ) -> None:
         super().__init__(
             message=message,
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            code="UPSTREAM_TIMEOUT",
+            status_code=504,
+            retryable=True,
+        )
+
+
+class UpstreamRateLimitError(AppError):
+    def __init__(
+        self,
+        message: str = "Upstream LLM rate limit exceeded. Please retry shortly.",
+    ) -> None:
+        super().__init__(
+            message=message,
             code="UPSTREAM_RATE_LIMITED",
+            status_code=429,
+            retryable=True,
+        )
+
+
+class StructuredOutputError(AppError):
+    def __init__(
+        self,
+        message: str = "Upstream LLM output did not match the required schema.",
+    ) -> None:
+        super().__init__(
+            message=message,
+            code="STRUCTURED_OUTPUT_ERROR",
+            status_code=502,
+            retryable=False,
         )
 
 
@@ -100,9 +128,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         return _error_json(status_code=exc.status_code, code=exc.code, message=exc.message)
 
     @app.exception_handler(StarletteHTTPException)
-    async def handle_http_exception(
-        request: Request, exc: StarletteHTTPException
-    ) -> JSONResponse:
+    async def handle_http_exception(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         return _error_json(
             status_code=exc.status_code,
             code=f"HTTP_{exc.status_code}",

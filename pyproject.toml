@@ -12,6 +12,7 @@ dependencies = [
     "httpx>=0.29.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "tenacity>=9.2.1",
     "uvicorn[standard]>=0.56.0",
 ]
 
@@ -33,6 +34,7 @@ dev = [
 pythonpath = ["src"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 target-version = "py312"

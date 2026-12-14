@@ -17,6 +17,10 @@ def make_test_settings() -> Settings:
         gemini_api_key=SecretStr("test-fake-api-key-12345"),
         gemini_model="gemini-3.5-flash-lite",
         gemini_base_url="https://generativelanguage.googleapis.com/v1beta",
+        llm_retry_max_attempts=3,
+        llm_retry_min_wait_s=0.0,
+        llm_retry_max_wait_s=0.0,
+        llm_retry_jitter_s=0.0,
     )
 
 

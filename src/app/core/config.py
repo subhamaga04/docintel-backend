@@ -20,15 +20,18 @@ class Settings(BaseSettings):
     # Gemini API configuration (fail fast if missing or empty)
     gemini_api_key: SecretStr = Field(..., min_length=10)
     gemini_model: str = Field(default="gemini-3.5-flash-lite", min_length=1)
-    gemini_base_url: HttpUrl = Field(
-        default="https://generativelanguage.googleapis.com/v1beta"
-    )
+    gemini_base_url: HttpUrl = Field(default="https://generativelanguage.googleapis.com/v1beta")
 
     # HTTP connection pool & granular timeouts
     http_connect_timeout_s: float = Field(default=5.0, gt=0.0, le=30.0)
     http_read_timeout_s: float = Field(default=30.0, gt=0.0, le=120.0)
     http_max_connections: int = Field(default=20, ge=1, le=200)
     http_max_keepalive_connections: int = Field(default=10, ge=1, le=100)
+
+    llm_retry_max_attempts: int = Field(default=3, ge=1, le=5)
+    llm_retry_min_wait_s: float = Field(default=0.5, ge=0.0, le=10.0)
+    llm_retry_max_wait_s: float = Field(default=8.0, ge=0.0, le=30.0)
+    llm_retry_jitter_s: float = Field(default=0.5, ge=0.0, le=5.0)
 
 
 @lru_cache(maxsize=1)
