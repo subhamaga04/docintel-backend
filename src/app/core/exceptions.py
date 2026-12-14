@@ -1,0 +1,119 @@
+import logging
+from typing import Any
+
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.core.logging import request_id_ctx
+from app.schemas.common import ErrorDetail, ErrorResponse
+
+logger = logging.getLogger("app.exceptions")
+
+
+class AppError(Exception):
+    """Base application error mapped cleanly to an HTTP ErrorResponse."""
+
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        status_code: int = status.HTTP_500_INTERNAL_SERVER_ERROR,
+    ) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.status_code = status_code
+
+
+class UpstreamLLMError(AppError):
+    def __init__(
+        self,
+        message: str = "Upstream LLM provider returned an error.",
+        status_code: int = status.HTTP_502_BAD_GATEWAY,
+        code: str = "UPSTREAM_LLM_ERROR",
+    ) -> None:
+        super().__init__(code=code, message=message, status_code=status_code)
+
+
+class UpstreamTimeoutError(UpstreamLLMError):
+    def __init__(self, message: str = "Upstream LLM provider timed out.") -> None:
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            code="UPSTREAM_TIMEOUT",
+        )
+
+
+class UpstreamRateLimitError(UpstreamLLMError):
+    def __init__(self, message: str = "Upstream LLM rate limit exceeded.") -> None:
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            code="UPSTREAM_RATE_LIMITED",
+        )
+
+
+def _error_json(
+    status_code: int,
+    code: str,
+    message: str,
+    details: list[dict[str, Any]] | None = None,
+) -> JSONResponse:
+    body = ErrorResponse(
+        error=ErrorDetail(
+            code=code,
+            message=message,
+            request_id=request_id_ctx.get(),
+            details=details,
+        )
+    )
+    return JSONResponse(status_code=status_code, content=body.model_dump(exclude_none=True))
+
+
+def register_exception_handlers(app: FastAPI) -> None:
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation_error(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        sanitized = [
+            {
+                "field": ".".join(str(part) for part in err.get("loc", [])),
+                "message": err.get("msg", "Invalid value"),
+            }
+            for err in exc.errors()
+        ]
+        return _error_json(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            code="VALIDATION_ERROR",
+            message="Request validation failed.",
+            details=sanitized,
+        )
+
+    @app.exception_handler(AppError)
+    async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
+        logger.warning(
+            "app_error",
+            extra={"extra_fields": {"code": exc.code, "status_code": exc.status_code}},
+        )
+        return _error_json(status_code=exc.status_code, code=exc.code, message=exc.message)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def handle_http_exception(
+        request: Request, exc: StarletteHTTPException
+    ) -> JSONResponse:
+        return _error_json(
+            status_code=exc.status_code,
+            code=f"HTTP_{exc.status_code}",
+            message=str(exc.detail),
+        )
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+        logger.exception("unhandled_exception")
+        return _error_json(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            code="INTERNAL_SERVER_ERROR",
+            message="An unexpected internal error occurred.",
+        )
