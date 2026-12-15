@@ -83,6 +83,19 @@ class StructuredOutputError(AppError):
         )
 
 
+class DatabaseUnavailableError(AppError):
+    def __init__(
+        self,
+        message: str = "Database service is currently unavailable.",
+    ) -> None:
+        super().__init__(
+            message=message,
+            code="DATABASE_UNAVAILABLE",
+            status_code=503,
+            retryable=True,
+        )
+
+
 def _error_json(
     status_code: int,
     code: str,

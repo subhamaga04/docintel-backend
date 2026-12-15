@@ -8,10 +8,14 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
     "fastapi>=0.168.0",
     "httpx>=0.29.0",
+    "pgvector>=0.5.1",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
     "tenacity>=9.2.1",
     "uvicorn[standard]>=0.56.0",
 ]

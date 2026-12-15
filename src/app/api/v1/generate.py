@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 from fastapi import APIRouter, Request, status
 from fastapi.responses import StreamingResponse
 
-from app.api.deps import LLMClientDep
+from app.api.deps import LLMClientDep, OptionalDBSessionDep
 from app.core.exceptions import AppError
 from app.core.logging import request_id_ctx
 from app.schemas.generation import (
@@ -13,6 +13,7 @@ from app.schemas.generation import (
     GenerateResponse,
     StreamErrorEvent,
 )
+from app.services.telemetry import record_request_log
 
 logger = logging.getLogger("app.api.generate")
 router = APIRouter(tags=["generation"])
@@ -30,9 +31,23 @@ def _format_sse(event: str, payload_json: str) -> str:
 async def generate_text(
     payload: GenerateRequest,
     llm_client: LLMClientDep,
+    db_session: OptionalDBSessionDep,
 ) -> GenerateResponse:
-    """Non-streaming text generation with latency and token usage telemetry."""
-    return await llm_client.generate(payload)
+    result = await llm_client.generate(payload)
+    await record_request_log(
+        db_session,
+        request_id=result.request_id,
+        endpoint="/api/v1/generate",
+        model=result.model,
+        status_code=status.HTTP_200_OK,
+        attempts=1,
+        prompt_tokens=result.usage.prompt_tokens,
+        completion_tokens=result.usage.completion_tokens,
+        total_tokens=result.usage.total_tokens,
+        estimated_cost_usd=result.usage.estimated_cost_usd,
+        latency_ms=result.timing.latency_ms,
+    )
+    return result
 
 
 @router.post("/generate/stream", status_code=status.HTTP_200_OK)

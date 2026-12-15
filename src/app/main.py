@@ -3,9 +3,11 @@ from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.api.v1.router import api_router
 from app.core.config import Settings, get_settings
+from app.core.database import create_db_engine, create_session_factory
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
@@ -14,8 +16,9 @@ from app.core.middleware import RequestContextMiddleware
 def create_app(
     settings: Settings | None = None,
     http_transport: httpx.AsyncBaseTransport | None = None,
+    db_engine: AsyncEngine | None = None,
 ) -> FastAPI:
-    """App factory: lets tests inject custom Settings and MockTransport cleanly."""
+    """App factory: lets tests inject custom Settings, MockTransport, or a test AsyncEngine."""
     resolved_settings = settings or get_settings()
     configure_logging(resolved_settings.log_level)
 
@@ -38,9 +41,23 @@ def create_app(
             ),
             headers={"Content-Type": "application/json"},
         )
+
+        owns_db_engine = False
+        active_engine = db_engine
+        if active_engine is None and resolved_settings.database_url is not None:
+            active_engine = create_db_engine(resolved_settings)
+            owns_db_engine = True
+
+        app.state.db_engine = active_engine
+        app.state.db_session_factory = (
+            create_session_factory(active_engine) if active_engine is not None else None
+        )
+
         try:
             yield
         finally:
+            if owns_db_engine and active_engine is not None:
+                await active_engine.dispose()
             await app.state.http_client.aclose()
 
     app = FastAPI(

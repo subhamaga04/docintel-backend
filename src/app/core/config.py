@@ -33,6 +33,13 @@ class Settings(BaseSettings):
     llm_retry_max_wait_s: float = Field(default=8.0, ge=0.0, le=30.0)
     llm_retry_jitter_s: float = Field(default=0.5, ge=0.0, le=5.0)
 
+    database_url: SecretStr | None = None
+    db_echo: bool = False
+    db_pool_size: int = Field(default=5, ge=1, le=50)
+    db_max_overflow: int = Field(default=10, ge=0, le=50)
+    db_pool_timeout_s: float = Field(default=10.0, gt=0, le=60.0)
+    db_pool_recycle_s: int = Field(default=300, ge=30, le=3600)
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
