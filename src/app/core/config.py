@@ -40,6 +40,19 @@ class Settings(BaseSettings):
     db_pool_timeout_s: float = Field(default=10.0, gt=0, le=60.0)
     db_pool_recycle_s: int = Field(default=300, ge=30, le=3600)
 
+    redis_url: SecretStr | None = None
+    redis_socket_timeout_s: float = Field(default=2.0, gt=0, le=30.0)
+    cache_enabled: bool = True
+    cache_ttl_seconds: int = Field(default=300, ge=1, le=86400)
+    rate_limit_enabled: bool = True
+    rate_limit_requests: int = Field(default=30, ge=1, le=10000)
+    rate_limit_window_seconds: int = Field(default=60, ge=1, le=3600)
+    api_keys: str = ""
+
+    @property
+    def parsed_api_keys(self) -> tuple[str, ...]:
+        return tuple(k.strip() for k in self.api_keys.split(",") if k.strip())
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:

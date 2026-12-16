@@ -96,6 +96,37 @@ class DatabaseUnavailableError(AppError):
         )
 
 
+class UnauthorizedError(AppError):
+    def __init__(
+        self,
+        message: str = "Missing or invalid API key.",
+    ) -> None:
+        super().__init__(
+            message=message,
+            code="UNAUTHORIZED",
+            status_code=401,
+            retryable=False,
+        )
+
+
+class RateLimitExceededError(AppError):
+    def __init__(
+        self,
+        retry_after_seconds: int,
+        headers: dict[str, str] | None = None,
+        message: str = "Rate limit exceeded. Please retry later.",
+    ) -> None:
+        super().__init__(
+            message=message,
+            code="RATE_LIMIT_EXCEEDED",
+            status_code=429,
+            retryable=True,
+        )
+        merged = dict(headers or {})
+        merged["Retry-After"] = str(max(1, retry_after_seconds))
+        self.headers = merged
+
+
 def _error_json(
     status_code: int,
     code: str,
@@ -138,7 +169,14 @@ def register_exception_handlers(app: FastAPI) -> None:
             "app_error",
             extra={"extra_fields": {"code": exc.code, "status_code": exc.status_code}},
         )
-        return _error_json(status_code=exc.status_code, code=exc.code, message=exc.message)
+        response = _error_json(
+            status_code=exc.status_code,
+            code=exc.code,
+            message=exc.message,
+        )
+        for header_name, header_value in (getattr(exc, "headers", None) or {}).items():
+            response.headers[header_name] = header_value
+        return response
 
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_exception(request: Request, exc: StarletteHTTPException) -> JSONResponse:

@@ -21,6 +21,8 @@ def make_test_settings() -> Settings:
         llm_retry_min_wait_s=0.0,
         llm_retry_max_wait_s=0.0,
         llm_retry_jitter_s=0.0,
+        redis_url=None,
+        api_keys="",
     )
 
 

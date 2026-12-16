@@ -2,12 +2,16 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 import httpx
-from fastapi import Depends, Request
+from fastapi import Depends, Header, Request, Response
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
-from app.core.exceptions import DatabaseUnavailableError
+from app.core.exceptions import DatabaseUnavailableError, RateLimitExceededError
+from app.core.security import get_rate_limit_subject, verify_api_key_header
+from app.services.cache import ResponseCache
 from app.services.llm_client import GeminiClient
+from app.services.rate_limit import RateLimiter
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -18,11 +22,62 @@ def get_http_client(request: Request) -> httpx.AsyncClient:
     return request.app.state.http_client
 
 
+def get_redis_client(request: Request) -> Redis | None:
+    return getattr(request.app.state, "redis_client", None)
+
+
 def get_llm_client(
     http_client: Annotated[httpx.AsyncClient, Depends(get_http_client)],
     settings: Annotated[Settings, Depends(get_app_settings)],
 ) -> GeminiClient:
     return GeminiClient(http_client=http_client, settings=settings)
+
+
+def get_response_cache(
+    redis_client: Annotated[Redis | None, Depends(get_redis_client)],
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> ResponseCache:
+    return ResponseCache(
+        redis_client,
+        enabled=settings.cache_enabled,
+        ttl_seconds=settings.cache_ttl_seconds,
+    )
+
+
+def verify_api_key(
+    settings: Annotated[Settings, Depends(get_app_settings)],
+    x_api_key: Annotated[str | None, Header(alias="X-API-Key")] = None,
+) -> str | None:
+    return verify_api_key_header(x_api_key, settings)
+
+
+async def enforce_rate_limit(
+    request: Request,
+    response: Response,
+    settings: Annotated[Settings, Depends(get_app_settings)],
+    redis_client: Annotated[Redis | None, Depends(get_redis_client)],
+    api_key: Annotated[str | None, Depends(verify_api_key)],
+) -> None:
+    limiter = RateLimiter(
+        redis_client,
+        enabled=settings.rate_limit_enabled,
+        limit=settings.rate_limit_requests,
+        window_seconds=settings.rate_limit_window_seconds,
+    )
+    subject = get_rate_limit_subject(request, api_key)
+    result = await limiter.check(subject=subject, scope=request.url.path)
+    if result is None:
+        return
+
+    headers = result.to_headers()
+    if not result.allowed:
+        raise RateLimitExceededError(
+            retry_after_seconds=result.reset_seconds,
+            headers=headers,
+        )
+
+    for header_name, header_value in headers.items():
+        response.headers[header_name] = header_value
 
 
 async def get_db_session(request: Request) -> AsyncIterator[AsyncSession]:
@@ -53,3 +108,4 @@ async def get_optional_db_session(request: Request) -> AsyncIterator[AsyncSessio
 LLMClientDep = Annotated[GeminiClient, Depends(get_llm_client)]
 DBSessionDep = Annotated[AsyncSession, Depends(get_db_session)]
 OptionalDBSessionDep = Annotated[AsyncSession | None, Depends(get_optional_db_session)]
+ResponseCacheDep = Annotated[ResponseCache, Depends(get_response_cache)]

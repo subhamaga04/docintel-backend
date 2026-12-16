@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.api.v1.router import api_router
@@ -11,14 +12,16 @@ from app.core.database import create_db_engine, create_session_factory
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
+from app.core.redis import create_redis_client
 
 
 def create_app(
     settings: Settings | None = None,
     http_transport: httpx.AsyncBaseTransport | None = None,
     db_engine: AsyncEngine | None = None,
+    redis_client: Redis | None = None,
 ) -> FastAPI:
-    """App factory: lets tests inject custom Settings, MockTransport, or a test AsyncEngine."""
+    """App factory: lets tests inject custom Settings, MockTransport, DB, or Redis."""
     resolved_settings = settings or get_settings()
     configure_logging(resolved_settings.log_level)
 
@@ -53,9 +56,19 @@ def create_app(
             create_session_factory(active_engine) if active_engine is not None else None
         )
 
+        owns_redis = False
+        active_redis = redis_client
+        if active_redis is None and resolved_settings.redis_url is not None:
+            active_redis = create_redis_client(resolved_settings)
+            owns_redis = True
+
+        app.state.redis_client = active_redis
+
         try:
             yield
         finally:
+            if owns_redis and active_redis is not None:
+                await active_redis.aclose()
             if owns_db_engine and active_engine is not None:
                 await active_engine.dispose()
             await app.state.http_client.aclose()
