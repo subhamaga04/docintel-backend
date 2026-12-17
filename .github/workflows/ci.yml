@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-tests:
+    name: Lint, Format & Pytest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Check formatting (Ruff)
+        run: uv run ruff format --check src tests
+
+      - name: Lint code (Ruff)
+        run: uv run ruff check src tests
+
+      - name: Run offline test suite (Pytest)
+        run: uv run pytest -v --tb=short
+
+  docker-smoke-test:
+    name: Docker Build & Boot Smoke Test
+    runs-on: ubuntu-latest
+    needs: quality-and-tests
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: docintel-backend:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test /healthz and /readyz inside container
+        run: |
+          docker run -d --name docintel-smoke -p 8000:8000 \
+            -e GEMINI_API_KEY=ci-smoke-test-key-12345 \
+            docintel-backend:ci
+          trap "docker logs docintel-smoke; docker rm -f docintel-smoke" EXIT
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8000/api/v1/healthz; then
+              echo ""
+              curl -fsS http://127.0.0.1:8000/api/v1/readyz
+              echo ""
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Container failed health check"
+          exit 1
