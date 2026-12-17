@@ -20,6 +20,7 @@ FROM python:3.12-slim-bookworm AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PYTHONPATH="/app/src" \
     PATH="/app/.venv/bin:$PATH"
 
 RUN groupadd --gid 10001 appgroup \
@@ -28,6 +29,7 @@ RUN groupadd --gid 10001 appgroup \
 WORKDIR /app
 
 COPY --from=builder --chown=appuser:appgroup /app/.venv /app/.venv
+COPY --from=builder --chown=appuser:appgroup /app/src /app/src
 COPY --from=builder --chown=appuser:appgroup /app/alembic.ini /app/alembic.ini
 COPY --from=builder --chown=appuser:appgroup /app/alembic /app/alembic
 
