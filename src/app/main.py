@@ -82,6 +82,3 @@ def create_app(
     register_exception_handlers(app)
     app.include_router(api_router)
     return app
-
-
-app = create_app()

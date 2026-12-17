@@ -46,7 +46,7 @@ cp .env.example .env
 
 uv sync --frozen
 uv run alembic upgrade head   # when DATABASE_URL is configured
-uv run uvicorn app.main:app --app-dir src --reload
+uv run uvicorn app.main:create_app --factory --app-dir src --reload
 ```
 
 Run formatting, linting, and tests:
