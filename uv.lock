@@ -148,6 +148,8 @@ dependencies = [
     { name = "pgvector" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "pypdf" },
+    { name = "python-multipart" },
     { name = "redis" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "tenacity" },
@@ -170,6 +172,8 @@ requires-dist = [
     { name = "pgvector", specifier = ">=0.5.1" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
+    { name = "pypdf", specifier = ">=7.4.1" },
+    { name = "python-multipart", specifier = ">=0.0.36" },
     { name = "redis", specifier = ">=8.2.1" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
     { name = "tenacity", specifier = ">=9.2.1" },
@@ -722,6 +726,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pypdf"
+version = "7.4.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a3/55/7918ddc750266280cd85ed9d059f429e1130fd4e40b33641217e05b211c0/pypdf-7.4.1.tar.gz", hash = "sha256:b4bea2fabd23f45eb2857fa96260314b8303e65d9d2e616b73f7ab81147724b8", size = 7299631, upload-time = "2026-12-17T14:23:33.751Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/98/7f/2652eb83be862f3486bbebd884f1a5418ee3cc8f771247348b3874548811/pypdf-7.4.1-py3-none-any.whl", hash = "sha256:0704ea479dc0c794e559dfc90fa0855abf13b92dc3a8c67ceef09b77b822391a", size = 440882, upload-time = "2026-12-17T14:23:31.906Z" },
+]
+
+[[package]]
 name = "pytest"
 version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -757,6 +770,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/74/26/2fbeedb218a787a5eea551c7532cac4e009f83d689dd2faa0d0353473f86/python_dotenv-1.2.4.tar.gz", hash = "sha256:f0d53e69935a851c0dcc78f3ab7aaccd8cabef0b92382b576b824212902873c0", size = 60824, upload-time = "2026-10-01T05:36:10Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl", hash = "sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc", size = 23266, upload-time = "2026-10-01T05:36:08.633Z" },
+]
+
+[[package]]
+name = "python-multipart"
+version = "0.0.36"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a1/e5/e7515a770824d83f30ac7cc805b22dc9b9967d3e79b24c37c4beb1184f68/python_multipart-0.0.36.tar.gz", hash = "sha256:3468d7e9f2d72ccd7d649b99318df3253de0b4c67f2a6db83fd5f40a01d63dcd", size = 54681, upload-time = "2026-12-17T11:27:31.511Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e3/a2/d2348b0d28c7aa56c453e2d0d2594f2e6e2628c255ea15b5ff36e4ba712f/python_multipart-0.0.36-py3-none-any.whl", hash = "sha256:e6d7a974551954caacf5ac128d33f7908a36c75e703eeb532a2a65184ed17e80", size = 33000, upload-time = "2026-12-17T11:27:30.246Z" },
 ]
 
 [[package]]
