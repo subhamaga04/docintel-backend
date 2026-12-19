@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr = Field(..., min_length=10)
     gemini_model: str = Field(default="gemini-3.5-flash-lite", min_length=1)
     gemini_base_url: HttpUrl = Field(default="https://generativelanguage.googleapis.com/v1beta")
+    gemini_embedding_model: str = Field(default="gemini-embedding-001", min_length=1)
+    embedding_dimensions: int = Field(default=768, ge=128, le=3072)
+    embedding_batch_size: int = Field(default=100, ge=1, le=100)
+    embed_on_ingest: bool = True
 
     # HTTP connection pool & granular timeouts
     http_connect_timeout_s: float = Field(default=5.0, gt=0.0, le=30.0)

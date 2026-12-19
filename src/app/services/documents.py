@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import AppError
 from app.models.document import Document, DocumentChunk
 from app.services.chunker import chunk_text
+from app.services.embeddings import GeminiEmbeddingClient
 from app.services.parser import compute_content_hash, normalize_text
 
 
@@ -30,11 +31,15 @@ class InvalidDocumentError(AppError):
         )
 
 
-async def _count_chunks(session: AsyncSession, document_id: uuid.UUID) -> int:
+async def _count_chunks(session: AsyncSession, document_id: uuid.UUID) -> tuple[int, int]:
     result = await session.execute(
-        select(func.count(DocumentChunk.id)).where(DocumentChunk.document_id == document_id)
+        select(
+            func.count(DocumentChunk.id),
+            func.count(DocumentChunk.embedding),
+        ).where(DocumentChunk.document_id == document_id)
     )
-    return int(result.scalar_one())
+    total_count, embedded_count = result.one()
+    return int(total_count), int(embedded_count)
 
 
 async def ingest_document(
@@ -45,8 +50,9 @@ async def ingest_document(
     source: str = "api",
     chunk_size: int = 1000,
     chunk_overlap: int = 150,
-) -> tuple[Document, int, bool]:
-    """Ingests a document idempotently using SHA-256 deduplication and overlapping chunks."""
+    embedding_client: GeminiEmbeddingClient | None = None,
+) -> tuple[Document, int, int, bool]:
+    """Ingests a document idempotently with SHA-256 deduplication and optional vector embedding."""
     normalized = normalize_text(content)
     if not normalized:
         raise InvalidDocumentError("Document content must not be empty after normalization.")
@@ -61,12 +67,22 @@ async def ingest_document(
     )
     existing_doc = existing_result.scalar_one_or_none()
     if existing_doc is not None:
-        chunk_count = await _count_chunks(session, existing_doc.id)
-        return existing_doc, chunk_count, True
+        total_chunks, embedded_chunks = await _count_chunks(session, existing_doc.id)
+        return existing_doc, total_chunks, embedded_chunks, True
 
     chunks = chunk_text(normalized, chunk_size=chunk_size, chunk_overlap=chunk_overlap)
     if not chunks:
         raise InvalidDocumentError("Document produced zero indexable chunks.")
+
+    # Release read transaction before external HTTP I/O so DB connections aren't held idle.
+    await session.rollback()
+
+    vectors: list[list[float]] | None = None
+    if embedding_client is not None:
+        vectors = await embedding_client.embed_documents(
+            [c.content for c in chunks],
+            title=title.strip(),
+        )
 
     document = Document(
         title=title.strip(),
@@ -76,6 +92,7 @@ async def ingest_document(
             "chunk_size": chunk_size,
             "chunk_overlap": chunk_overlap,
             "char_length": len(normalized),
+            "embedding_model": embedding_client.model if embedding_client is not None else None,
         },
     )
     session.add(document)
@@ -89,22 +106,74 @@ async def ingest_document(
                 chunk_index=c.chunk_index,
                 content=c.content,
                 metadata_json={"token_count": c.token_count},
+                embedding=vectors[idx] if vectors is not None else None,
                 search_tsv=func.to_tsvector("english", c.content),
             )
-            for c in chunks
+            for idx, c in enumerate(chunks)
         ]
         session.add_all(chunk_rows)
         await session.commit()
         await session.refresh(document)
-        return document, len(chunk_rows), False
+        embedded_count = len(vectors) if vectors is not None else 0
+        return document, len(chunk_rows), embedded_count, False
     except IntegrityError:
         await session.rollback()
         raced = await session.execute(
             select(Document).where(Document.content_sha256 == content_hash)
         )
         existing = raced.scalar_one()
-        chunk_count = await _count_chunks(session, existing.id)
-        return existing, chunk_count, True
+        total_chunks, embedded_chunks = await _count_chunks(session, existing.id)
+        return existing, total_chunks, embedded_chunks, True
+
+
+async def embed_document_chunks(
+    session: AsyncSession,
+    document_id: uuid.UUID,
+    embedding_client: GeminiEmbeddingClient,
+) -> tuple[Document, int, int, int]:
+    """Idempotently backfills embeddings for chunks of a document where embedding IS NULL."""
+    doc_result = await session.execute(select(Document).where(Document.id == document_id))
+    document = doc_result.scalar_one_or_none()
+    if document is None:
+        raise DocumentNotFoundError(f"Document {document_id} was not found.")
+
+    total_chunks, already_embedded = await _count_chunks(session, document.id)
+    pending_result = await session.execute(
+        select(DocumentChunk.id, DocumentChunk.content)
+        .where(
+            DocumentChunk.document_id == document.id,
+            DocumentChunk.embedding.is_(None),
+        )
+        .order_by(DocumentChunk.chunk_index.asc())
+    )
+    pending_rows = pending_result.all()
+    if not pending_rows:
+        return document, total_chunks, 0, already_embedded
+
+    pending_ids = [row[0] for row in pending_rows]
+    pending_texts = [row[1] for row in pending_rows]
+    doc_title = document.title
+
+    await session.rollback()
+
+    vectors = await embedding_client.embed_documents(pending_texts, title=doc_title)
+
+    chunks_to_update = (
+        (await session.execute(select(DocumentChunk).where(DocumentChunk.id.in_(pending_ids))))
+        .scalars()
+        .all()
+    )
+    chunk_by_id = {chunk.id: chunk for chunk in chunks_to_update}
+
+    updated = 0
+    for chunk_id, vector in zip(pending_ids, vectors, strict=True):
+        chunk = chunk_by_id.get(chunk_id)
+        if chunk is not None:
+            chunk.embedding = vector
+            updated += 1
+
+    await session.commit()
+    return document, total_chunks, updated, already_embedded + updated
 
 
 async def list_documents(

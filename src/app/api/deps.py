@@ -10,6 +10,7 @@ from app.core.config import Settings
 from app.core.exceptions import DatabaseUnavailableError, RateLimitExceededError
 from app.core.security import get_rate_limit_subject, verify_api_key_header
 from app.services.cache import ResponseCache
+from app.services.embeddings import GeminiEmbeddingClient
 from app.services.llm_client import GeminiClient
 from app.services.rate_limit import RateLimiter
 
@@ -31,6 +32,23 @@ def get_llm_client(
     settings: Annotated[Settings, Depends(get_app_settings)],
 ) -> GeminiClient:
     return GeminiClient(http_client=http_client, settings=settings)
+
+
+def get_embedding_client(
+    http_client: Annotated[httpx.AsyncClient, Depends(get_http_client)],
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> GeminiEmbeddingClient:
+    return GeminiEmbeddingClient(
+        http_client=http_client,
+        api_key=settings.gemini_api_key.get_secret_value(),
+        model=settings.gemini_embedding_model,
+        output_dimensionality=settings.embedding_dimensions,
+        base_url=str(settings.gemini_base_url),
+        max_batch_size=settings.embedding_batch_size,
+        max_attempts=settings.llm_retry_max_attempts,
+        retry_min_wait_s=settings.llm_retry_min_wait_s,
+        retry_max_wait_s=settings.llm_retry_max_wait_s,
+    )
 
 
 def get_response_cache(
@@ -106,6 +124,7 @@ async def get_optional_db_session(request: Request) -> AsyncIterator[AsyncSessio
 
 
 LLMClientDep = Annotated[GeminiClient, Depends(get_llm_client)]
+EmbeddingClientDep = Annotated[GeminiEmbeddingClient, Depends(get_embedding_client)]
 DBSessionDep = Annotated[AsyncSession, Depends(get_db_session)]
 OptionalDBSessionDep = Annotated[AsyncSession | None, Depends(get_optional_db_session)]
 ResponseCacheDep = Annotated[ResponseCache, Depends(get_response_cache)]

@@ -28,6 +28,7 @@ class ChunkPreview(BaseModel):
     chunk_index: int
     content: str
     token_count: int
+    has_embedding: bool = False
 
 
 class DocumentIngestResponse(BaseModel):
@@ -38,8 +39,21 @@ class DocumentIngestResponse(BaseModel):
     title: str
     content_hash: str
     chunk_count: int
+    embedded_chunk_count: int = 0
     deduplicated: bool
     created_at: datetime
+
+
+class DocumentEmbedResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    request_id: str
+    document_id: UUID
+    embedding_model: str
+    dimensions: int
+    total_chunks: int
+    newly_embedded: int
+    total_embedded: int
 
 
 class DocumentSummary(BaseModel):
