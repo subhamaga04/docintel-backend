@@ -39,6 +39,9 @@ async def test_search_endpoint_returns_fused_hits_and_forwards_parameters(monkey
         document_ids,
         vector_weight,
         keyword_weight,
+        rerank,
+        rerank_candidates,
+        llm_client,
     ):
         assert embedding_client is not None
         assert query == "pgvector HNSW cosine distance"
@@ -49,6 +52,9 @@ async def test_search_endpoint_returns_fused_hits_and_forwards_parameters(monkey
         assert document_ids == [doc_id]
         assert vector_weight == 1.5
         assert keyword_weight == 1.0
+        assert rerank is False
+        assert rerank_candidates == 15
+        assert llm_client is not None
 
         hit = SearchHit(
             chunk_id=chunk_id,

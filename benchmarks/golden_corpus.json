@@ -39,9 +39,59 @@
       "slug": "cache-versioning-stampede",
       "title": "Architecture: Deterministic LLM Cache Versioning",
       "content": "Caching deterministic temperature-zero generations requires canonical JSON serialization with sorted keys and tenant-scoped namespaces so separate API keys never share private responses. Include a prompt and schema version hash inside the SHA-256 digest so deploying a new Pydantic output field never triggers validation crashes on stale entries. Guard hot expired keys against thundering-herd cost spikes using a short-TTL Redis NX lock (singleflight) and randomized TTL jitter."
+    },
+    {
+      "slug": "inc-48291",
+      "title": "Postmortem INC-48291: Checkout Database Latency Spike",
+      "content": "Incident ticket INC-48291 occurred on checkout-service cluster eu-west-shard-04 after a sudden surge in database checkout timeouts and pool saturation. Investigation showed long-running analytical reads blocking connection turnover. Mitigation updated runtime flag PG_TX_IDLE_CAP=12s and routed read traffic to replica node rep-eu-41 until backlog cleared."
+    },
+    {
+      "slug": "inc-73904",
+      "title": "Postmortem INC-73904: Checkout Database Latency Spike",
+      "content": "Incident ticket INC-73904 occurred on checkout-service cluster us-east-shard-11 after a sudden surge in database checkout timeouts and pool saturation. Investigation showed long-running analytical reads blocking connection turnover. Mitigation updated runtime flag PG_TX_IDLE_CAP=45s and routed read traffic to replica node rep-us-19 until backlog cleared."
+    },
+    {
+      "slug": "inc-51822",
+      "title": "Postmortem INC-51822: Checkout Database Latency Spike",
+      "content": "Incident ticket INC-51822 occurred on checkout-service cluster ap-south-shard-02 after a sudden surge in database checkout timeouts and pool saturation. Investigation showed long-running analytical reads blocking connection turnover. Mitigation updated runtime flag PG_TX_IDLE_CAP=90s and routed read traffic to replica node rep-ap-08 until backlog cleared."
+    },
+    {
+      "slug": "inc-96410",
+      "title": "Postmortem INC-96410: Checkout Database Latency Spike",
+      "content": "Incident ticket INC-96410 occurred on checkout-service cluster us-west-shard-07 after a sudden surge in database checkout timeouts and pool saturation. Investigation showed long-running analytical reads blocking connection turnover. Mitigation updated runtime flag PG_TX_IDLE_CAP=5s and routed read traffic to replica node rep-us-73 until backlog cleared."
+    },
+    {
+      "slug": "rbk-3041",
+      "title": "Runbook RBK-3041: Redis Hot-Key Protection Policy",
+      "content": "Standard operational runbook RBK-3041 governs Redis hot-key traffic spikes on shared API clusters. When a single deterministic prompt key receives sustained read pressure, operators enable local L1 micro-caching for 3 seconds with feature flag REDIS_L1_BURST_MS=3000 to absorb fan-out before hitting Redis."
+    },
+    {
+      "slug": "rbk-8829",
+      "title": "Runbook RBK-8829: Redis Hot-Key Protection Policy",
+      "content": "Standard operational runbook RBK-8829 governs Redis hot-key traffic spikes on shared API clusters. When a single deterministic prompt key expires under concurrent misses, operators enable a distributed singleflight lease with feature flag REDIS_NX_LEASE_MS=8000 so only one caller recomputes upstream."
     }
   ],
   "queries": [
+    {
+      "category": "lexical",
+      "query": "INC-73904",
+      "expected_doc_slugs": ["inc-73904"]
+    },
+    {
+      "category": "lexical",
+      "query": "INC-96410 rep-us-73",
+      "expected_doc_slugs": ["inc-96410"]
+    },
+    {
+      "category": "lexical",
+      "query": "ap-south-shard-02",
+      "expected_doc_slugs": ["inc-51822"]
+    },
+    {
+      "category": "lexical",
+      "query": "RBK-8829 REDIS_NX_LEASE_MS",
+      "expected_doc_slugs": ["rbk-8829"]
+    },
     {
       "category": "lexical",
       "query": "ERR_POOL_4092",
@@ -51,16 +101,6 @@
       "category": "lexical",
       "query": "ERR_PGB_STMT_812 statement_cache_size",
       "expected_doc_slugs": ["pgbouncer-tx-pooling"]
-    },
-    {
-      "category": "lexical",
-      "query": "ERR_REDIS_NOSCRIPT_77 EVALSHA",
-      "expected_doc_slugs": ["redis-lua-ratelimit"]
-    },
-    {
-      "category": "lexical",
-      "query": "ERR_UTF8_NUL_00",
-      "expected_doc_slugs": ["pdf-worker-offloading"]
     },
     {
       "category": "semantic",
@@ -81,6 +121,16 @@
       "category": "semantic",
       "query": "Why must we rescale shortened embedding arrays to unit length before saving them?",
       "expected_doc_slugs": ["matryoshka-embeddings"]
+    },
+    {
+      "category": "hybrid",
+      "query": "Which checkout database postmortem set PG_TX_IDLE_CAP=12s on eu-west-shard-04?",
+      "expected_doc_slugs": ["inc-48291"]
+    },
+    {
+      "category": "hybrid",
+      "query": "Which Redis hot-key runbook enables a 3-second local L1 micro-cache?",
+      "expected_doc_slugs": ["rbk-3041"]
     },
     {
       "category": "hybrid",

@@ -1,21 +1,85 @@
 {
   "base_url": "http://127.0.0.1:8000",
-  "doc_count": 8,
-  "query_count": 12,
+  "doc_count": 14,
+  "query_count": 16,
   "retrieval_eval": {
-    "request_id": "9be57ff4e7cb45589c2550a4b075e554",
+    "request_id": "96776f971d5142d9abb753044e3d48d6",
     "top_k": 5,
     "summaries": [
       {
         "mode": "vector",
-        "total_queries": 12,
+        "total_queries": 16,
         "hit_rate_at_k": 1.0,
         "mean_recall_at_k": 1.0,
-        "mrr": 1.0,
-        "mean_ndcg_at_k": 1.0,
-        "avg_latency_ms": 882.76,
-        "p95_latency_ms": 1628.1,
+        "mrr": 0.9375,
+        "mean_ndcg_at_k": 0.953866,
+        "avg_latency_ms": 727.69,
+        "p95_latency_ms": 1139.06,
         "cases": [
+          {
+            "query": "INC-73904",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 2330.77,
+            "retrieved_chunk_ids": [
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c"
+            ]
+          },
+          {
+            "query": "INC-96410 rep-us-73",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 618.67,
+            "retrieved_chunk_ids": [
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41"
+            ]
+          },
+          {
+            "query": "ap-south-shard-02",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 596.3,
+            "retrieved_chunk_ids": [
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "18af901d-d4f8-4faf-a544-2b1e972be973"
+            ]
+          },
+          {
+            "query": "RBK-8829 REDIS_NX_LEASE_MS",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 699.43,
+            "retrieved_chunk_ids": [
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996",
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77"
+            ]
+          },
           {
             "query": "ERR_POOL_4092",
             "hit_at_k": true,
@@ -23,13 +87,13 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 2645.39,
+            "latency_ms": 615.57,
             "retrieved_chunk_ids": [
               "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
               "36968cd9-29e1-4c50-93e2-12472cdbad9b",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41"
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1"
             ]
           },
           {
@@ -39,45 +103,13 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 795.78,
+            "latency_ms": 563.99,
             "retrieved_chunk_ids": [
               "36968cd9-29e1-4c50-93e2-12472cdbad9b",
               "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
-              "3d22d529-1152-4923-8c34-770baf2f705f",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3"
-            ]
-          },
-          {
-            "query": "ERR_REDIS_NOSCRIPT_77 EVALSHA",
-            "hit_at_k": true,
-            "recall_at_k": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg_at_k": 1.0,
-            "first_relevant_rank": 1,
-            "latency_ms": 750.0,
-            "retrieved_chunk_ids": [
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
-              "18af901d-d4f8-4faf-a544-2b1e972be973",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "36968cd9-29e1-4c50-93e2-12472cdbad9b",
-              "3d22d529-1152-4923-8c34-770baf2f705f"
-            ]
-          },
-          {
-            "query": "ERR_UTF8_NUL_00",
-            "hit_at_k": true,
-            "recall_at_k": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg_at_k": 1.0,
-            "first_relevant_rank": 1,
-            "latency_ms": 782.62,
-            "retrieved_chunk_ids": [
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
-              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
-              "18af901d-d4f8-4faf-a544-2b1e972be973"
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1"
             ]
           },
           {
@@ -87,29 +119,29 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 675.52,
+            "latency_ms": 564.15,
             "retrieved_chunk_ids": [
               "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
               "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
               "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
-              "18af901d-d4f8-4faf-a544-2b1e972be973",
-              "36968cd9-29e1-4c50-93e2-12472cdbad9b"
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996"
             ]
           },
           {
             "query": "How do I stop forty simultaneous callers from duplicating the same expensive model call when a cached answer expires?",
             "hit_at_k": true,
             "recall_at_k": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg_at_k": 1.0,
-            "first_relevant_rank": 1,
-            "latency_ms": 664.32,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.63093,
+            "first_relevant_rank": 2,
+            "latency_ms": 701.18,
             "retrieved_chunk_ids": [
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996",
               "18af901d-d4f8-4faf-a544-2b1e972be973",
               "1b45f4bc-c367-447a-9442-7a6da4bedc41",
-              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "36968cd9-29e1-4c50-93e2-12472cdbad9b"
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c",
+              "5a63fb8e-2b41-41b8-9b39-63a0f042e909"
             ]
           },
           {
@@ -119,13 +151,13 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 761.71,
+            "latency_ms": 585.0,
             "retrieved_chunk_ids": [
               "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
               "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
-              "18af901d-d4f8-4faf-a544-2b1e972be973",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41"
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9"
             ]
           },
           {
@@ -135,13 +167,45 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 668.38,
+            "latency_ms": 592.91,
             "retrieved_chunk_ids": [
               "291b7ffc-be74-431d-ae19-f736fe769d1c",
               "18af901d-d4f8-4faf-a544-2b1e972be973",
               "3d22d529-1152-4923-8c34-770baf2f705f",
               "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41"
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c"
+            ]
+          },
+          {
+            "query": "Which checkout database postmortem set PG_TX_IDLE_CAP=12s on eu-west-shard-04?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.63093,
+            "first_relevant_rank": 2,
+            "latency_ms": 586.22,
+            "retrieved_chunk_ids": [
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c"
+            ]
+          },
+          {
+            "query": "Which Redis hot-key runbook enables a 3-second local L1 micro-cache?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 591.33,
+            "retrieved_chunk_ids": [
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c",
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996",
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
+              "18af901d-d4f8-4faf-a544-2b1e972be973",
+              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3"
             ]
           },
           {
@@ -151,13 +215,13 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 668.31,
+            "latency_ms": 741.82,
             "retrieved_chunk_ids": [
               "3d22d529-1152-4923-8c34-770baf2f705f",
               "291b7ffc-be74-431d-ae19-f736fe769d1c",
               "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
               "1b45f4bc-c367-447a-9442-7a6da4bedc41",
-              "18af901d-d4f8-4faf-a544-2b1e972be973"
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996"
             ]
           },
           {
@@ -167,13 +231,13 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 769.14,
+            "latency_ms": 600.35,
             "retrieved_chunk_ids": [
               "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
               "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
-              "36968cd9-29e1-4c50-93e2-12472cdbad9b",
-              "18af901d-d4f8-4faf-a544-2b1e972be973"
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1"
             ]
           },
           {
@@ -183,13 +247,13 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 656.5,
+            "latency_ms": 628.96,
             "retrieved_chunk_ids": [
               "1b45f4bc-c367-447a-9442-7a6da4bedc41",
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996",
               "18af901d-d4f8-4faf-a544-2b1e972be973",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
-              "5a63fb8e-2b41-41b8-9b39-63a0f042e909"
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c",
+              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3"
             ]
           },
           {
@@ -199,27 +263,75 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 755.5,
+            "latency_ms": 626.39,
             "retrieved_chunk_ids": [
               "18af901d-d4f8-4faf-a544-2b1e972be973",
               "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
               "291b7ffc-be74-431d-ae19-f736fe769d1c",
               "3d22d529-1152-4923-8c34-770baf2f705f",
-              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c"
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996"
             ]
           }
         ]
       },
       {
         "mode": "keyword",
-        "total_queries": 12,
-        "hit_rate_at_k": 0.333333,
-        "mean_recall_at_k": 0.333333,
-        "mrr": 0.333333,
-        "mean_ndcg_at_k": 0.333333,
-        "avg_latency_ms": 145.38,
-        "p95_latency_ms": 215.26,
+        "total_queries": 16,
+        "hit_rate_at_k": 1.0,
+        "mean_recall_at_k": 1.0,
+        "mrr": 0.921875,
+        "mean_ndcg_at_k": 0.94135,
+        "avg_latency_ms": 233.75,
+        "p95_latency_ms": 279.42,
         "cases": [
+          {
+            "query": "INC-73904",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 237.31,
+            "retrieved_chunk_ids": [
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9"
+            ]
+          },
+          {
+            "query": "INC-96410 rep-us-73",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 361.83,
+            "retrieved_chunk_ids": [
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1"
+            ]
+          },
+          {
+            "query": "ap-south-shard-02",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 117.85,
+            "retrieved_chunk_ids": [
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77"
+            ]
+          },
+          {
+            "query": "RBK-8829 REDIS_NX_LEASE_MS",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 239.68,
+            "retrieved_chunk_ids": [
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996"
+            ]
+          },
           {
             "query": "ERR_POOL_4092",
             "hit_at_k": true,
@@ -227,7 +339,7 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 282.24,
+            "latency_ms": 126.55,
             "retrieved_chunk_ids": [
               "ece3c3e8-120e-46a3-9d7a-4814b3d2625c"
             ]
@@ -239,253 +351,103 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 130.27,
+            "latency_ms": 238.52,
             "retrieved_chunk_ids": [
               "36968cd9-29e1-4c50-93e2-12472cdbad9b"
             ]
           },
           {
-            "query": "ERR_REDIS_NOSCRIPT_77 EVALSHA",
-            "hit_at_k": true,
-            "recall_at_k": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg_at_k": 1.0,
-            "first_relevant_rank": 1,
-            "latency_ms": 123.08,
-            "retrieved_chunk_ids": [
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41"
-            ]
-          },
-          {
-            "query": "ERR_UTF8_NUL_00",
-            "hit_at_k": true,
-            "recall_at_k": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg_at_k": 1.0,
-            "first_relevant_rank": 1,
-            "latency_ms": 130.24,
-            "retrieved_chunk_ids": [
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3"
-            ]
-          },
-          {
             "query": "Why do health checks freeze when a single endpoint runs heavy local parsing?",
-            "hit_at_k": false,
-            "recall_at_k": 0.0,
-            "reciprocal_rank": 0.0,
-            "ndcg_at_k": 0.0,
-            "first_relevant_rank": null,
-            "latency_ms": 134.64,
-            "retrieved_chunk_ids": []
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.63093,
+            "first_relevant_rank": 2,
+            "latency_ms": 241.81,
+            "retrieved_chunk_ids": [
+              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
+              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
+              "3d22d529-1152-4923-8c34-770baf2f705f",
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c",
+              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c"
+            ]
           },
           {
             "query": "How do I stop forty simultaneous callers from duplicating the same expensive model call when a cached answer expires?",
-            "hit_at_k": false,
-            "recall_at_k": 0.0,
-            "reciprocal_rank": 0.0,
-            "ndcg_at_k": 0.0,
-            "first_relevant_rank": null,
-            "latency_ms": 132.91,
-            "retrieved_chunk_ids": []
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg_at_k": 0.430677,
+            "first_relevant_rank": 4,
+            "latency_ms": 245.92,
+            "retrieved_chunk_ids": [
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
+              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996",
+              "18af901d-d4f8-4faf-a544-2b1e972be973",
+              "36968cd9-29e1-4c50-93e2-12472cdbad9b"
+            ]
           },
           {
             "query": "Why do live streamed words appear all at once after a long pause behind a web gateway?",
-            "hit_at_k": false,
-            "recall_at_k": 0.0,
-            "reciprocal_rank": 0.0,
-            "ndcg_at_k": 0.0,
-            "first_relevant_rank": null,
-            "latency_ms": 130.16,
-            "retrieved_chunk_ids": []
-          },
-          {
-            "query": "Why must we rescale shortened embedding arrays to unit length before saving them?",
-            "hit_at_k": false,
-            "recall_at_k": 0.0,
-            "reciprocal_rank": 0.0,
-            "ndcg_at_k": 0.0,
-            "first_relevant_rank": null,
-            "latency_ms": 130.57,
-            "retrieved_chunk_ids": []
-          },
-          {
-            "query": "How to prevent narrow document filters from returning fewer rows than LIMIT with pgvector HNSW?",
-            "hit_at_k": false,
-            "recall_at_k": 0.0,
-            "reciprocal_rank": 0.0,
-            "ndcg_at_k": 0.0,
-            "first_relevant_rank": null,
-            "latency_ms": 129.78,
-            "retrieved_chunk_ids": []
-          },
-          {
-            "query": "Preventing idle in transaction database starvation while awaiting slow remote APIs",
-            "hit_at_k": false,
-            "recall_at_k": 0.0,
-            "reciprocal_rank": 0.0,
-            "ndcg_at_k": 0.0,
-            "first_relevant_rank": null,
-            "latency_ms": 131.98,
-            "retrieved_chunk_ids": []
-          },
-          {
-            "query": "Why does separating Redis increment and expiry risk locking out a user forever?",
-            "hit_at_k": false,
-            "recall_at_k": 0.0,
-            "reciprocal_rank": 0.0,
-            "ndcg_at_k": 0.0,
-            "first_relevant_rank": null,
-            "latency_ms": 128.22,
-            "retrieved_chunk_ids": []
-          },
-          {
-            "query": "Isolating private tenant answers and preventing Pydantic schema breaks after a deploy",
-            "hit_at_k": false,
-            "recall_at_k": 0.0,
-            "reciprocal_rank": 0.0,
-            "ndcg_at_k": 0.0,
-            "first_relevant_rank": null,
-            "latency_ms": 160.45,
-            "retrieved_chunk_ids": []
-          }
-        ]
-      },
-      {
-        "mode": "hybrid",
-        "total_queries": 12,
-        "hit_rate_at_k": 1.0,
-        "mean_recall_at_k": 1.0,
-        "mrr": 1.0,
-        "mean_ndcg_at_k": 1.0,
-        "avg_latency_ms": 835.83,
-        "p95_latency_ms": 901.37,
-        "cases": [
-          {
-            "query": "ERR_POOL_4092",
             "hit_at_k": true,
             "recall_at_k": 1.0,
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 789.3,
+            "latency_ms": 237.76,
             "retrieved_chunk_ids": [
-              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
-              "36968cd9-29e1-4c50-93e2-12472cdbad9b",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
               "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41"
-            ]
-          },
-          {
-            "query": "ERR_PGB_STMT_812 statement_cache_size",
-            "hit_at_k": true,
-            "recall_at_k": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg_at_k": 1.0,
-            "first_relevant_rank": 1,
-            "latency_ms": 838.49,
-            "retrieved_chunk_ids": [
-              "36968cd9-29e1-4c50-93e2-12472cdbad9b",
-              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
-              "3d22d529-1152-4923-8c34-770baf2f705f",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3"
-            ]
-          },
-          {
-            "query": "ERR_REDIS_NOSCRIPT_77 EVALSHA",
-            "hit_at_k": true,
-            "recall_at_k": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg_at_k": 1.0,
-            "first_relevant_rank": 1,
-            "latency_ms": 828.56,
-            "retrieved_chunk_ids": [
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
-              "18af901d-d4f8-4faf-a544-2b1e972be973",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "291b7ffc-be74-431d-ae19-f736fe769d1c",
               "36968cd9-29e1-4c50-93e2-12472cdbad9b",
               "3d22d529-1152-4923-8c34-770baf2f705f"
             ]
           },
           {
-            "query": "ERR_UTF8_NUL_00",
-            "hit_at_k": true,
-            "recall_at_k": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg_at_k": 1.0,
-            "first_relevant_rank": 1,
-            "latency_ms": 823.82,
-            "retrieved_chunk_ids": [
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
-              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
-              "18af901d-d4f8-4faf-a544-2b1e972be973"
-            ]
-          },
-          {
-            "query": "Why do health checks freeze when a single endpoint runs heavy local parsing?",
-            "hit_at_k": true,
-            "recall_at_k": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg_at_k": 1.0,
-            "first_relevant_rank": 1,
-            "latency_ms": 847.41,
-            "retrieved_chunk_ids": [
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
-              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
-              "18af901d-d4f8-4faf-a544-2b1e972be973",
-              "36968cd9-29e1-4c50-93e2-12472cdbad9b"
-            ]
-          },
-          {
-            "query": "How do I stop forty simultaneous callers from duplicating the same expensive model call when a cached answer expires?",
-            "hit_at_k": true,
-            "recall_at_k": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg_at_k": 1.0,
-            "first_relevant_rank": 1,
-            "latency_ms": 772.77,
-            "retrieved_chunk_ids": [
-              "18af901d-d4f8-4faf-a544-2b1e972be973",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
-              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "36968cd9-29e1-4c50-93e2-12472cdbad9b"
-            ]
-          },
-          {
-            "query": "Why do live streamed words appear all at once after a long pause behind a web gateway?",
-            "hit_at_k": true,
-            "recall_at_k": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg_at_k": 1.0,
-            "first_relevant_rank": 1,
-            "latency_ms": 791.57,
-            "retrieved_chunk_ids": [
-              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
-              "18af901d-d4f8-4faf-a544-2b1e972be973",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41"
-            ]
-          },
-          {
             "query": "Why must we rescale shortened embedding arrays to unit length before saving them?",
             "hit_at_k": true,
             "recall_at_k": 1.0,
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 825.06,
+            "latency_ms": 238.76,
             "retrieved_chunk_ids": [
               "291b7ffc-be74-431d-ae19-f736fe769d1c",
+              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
+              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c"
+            ]
+          },
+          {
+            "query": "Which checkout database postmortem set PG_TX_IDLE_CAP=12s on eu-west-shard-04?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 236.84,
+            "retrieved_chunk_ids": [
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "36968cd9-29e1-4c50-93e2-12472cdbad9b",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1"
+            ]
+          },
+          {
+            "query": "Which Redis hot-key runbook enables a 3-second local L1 micro-cache?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 251.95,
+            "retrieved_chunk_ids": [
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c",
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996",
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
               "18af901d-d4f8-4faf-a544-2b1e972be973",
-              "3d22d529-1152-4923-8c34-770baf2f705f",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41"
+              "36968cd9-29e1-4c50-93e2-12472cdbad9b"
             ]
           },
           {
@@ -495,13 +457,12 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 895.48,
+            "latency_ms": 247.38,
             "retrieved_chunk_ids": [
               "3d22d529-1152-4923-8c34-770baf2f705f",
               "291b7ffc-be74-431d-ae19-f736fe769d1c",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
               "1b45f4bc-c367-447a-9442-7a6da4bedc41",
-              "18af901d-d4f8-4faf-a544-2b1e972be973"
+              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3"
             ]
           },
           {
@@ -511,13 +472,13 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 896.07,
+            "latency_ms": 242.95,
             "retrieved_chunk_ids": [
               "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
               "36968cd9-29e1-4c50-93e2-12472cdbad9b",
-              "18af901d-d4f8-4faf-a544-2b1e972be973"
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9"
             ]
           },
           {
@@ -527,13 +488,13 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 813.58,
+            "latency_ms": 235.58,
             "retrieved_chunk_ids": [
               "1b45f4bc-c367-447a-9442-7a6da4bedc41",
               "18af901d-d4f8-4faf-a544-2b1e972be973",
-              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
-              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
-              "5a63fb8e-2b41-41b8-9b39-63a0f042e909"
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c",
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996",
+              "291b7ffc-be74-431d-ae19-f736fe769d1c"
             ]
           },
           {
@@ -543,28 +504,296 @@
             "reciprocal_rank": 1.0,
             "ndcg_at_k": 1.0,
             "first_relevant_rank": 1,
-            "latency_ms": 907.85,
+            "latency_ms": 239.27,
             "retrieved_chunk_ids": [
               "18af901d-d4f8-4faf-a544-2b1e972be973",
+              "36968cd9-29e1-4c50-93e2-12472cdbad9b",
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
+              "291b7ffc-be74-431d-ae19-f736fe769d1c",
+              "3d22d529-1152-4923-8c34-770baf2f705f"
+            ]
+          }
+        ]
+      },
+      {
+        "mode": "hybrid",
+        "total_queries": 16,
+        "hit_rate_at_k": 1.0,
+        "mean_recall_at_k": 1.0,
+        "mrr": 0.958333,
+        "mean_ndcg_at_k": 0.96875,
+        "avg_latency_ms": 831.81,
+        "p95_latency_ms": 953.52,
+        "cases": [
+          {
+            "query": "INC-73904",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 710.4,
+            "retrieved_chunk_ids": [
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c"
+            ]
+          },
+          {
+            "query": "INC-96410 rep-us-73",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 844.49,
+            "retrieved_chunk_ids": [
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41"
+            ]
+          },
+          {
+            "query": "ap-south-shard-02",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 725.64,
+            "retrieved_chunk_ids": [
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "18af901d-d4f8-4faf-a544-2b1e972be973"
+            ]
+          },
+          {
+            "query": "RBK-8829 REDIS_NX_LEASE_MS",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 871.06,
+            "retrieved_chunk_ids": [
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996",
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77"
+            ]
+          },
+          {
+            "query": "ERR_POOL_4092",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 713.19,
+            "retrieved_chunk_ids": [
+              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
+              "36968cd9-29e1-4c50-93e2-12472cdbad9b",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1"
+            ]
+          },
+          {
+            "query": "ERR_PGB_STMT_812 statement_cache_size",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 949.93,
+            "retrieved_chunk_ids": [
+              "36968cd9-29e1-4c50-93e2-12472cdbad9b",
+              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1"
+            ]
+          },
+          {
+            "query": "Why do health checks freeze when a single endpoint runs heavy local parsing?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 811.84,
+            "retrieved_chunk_ids": [
               "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
+              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
+              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c"
+            ]
+          },
+          {
+            "query": "How do I stop forty simultaneous callers from duplicating the same expensive model call when a cached answer expires?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.333333,
+            "ndcg_at_k": 0.5,
+            "first_relevant_rank": 3,
+            "latency_ms": 804.38,
+            "retrieved_chunk_ids": [
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996",
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
+              "18af901d-d4f8-4faf-a544-2b1e972be973",
+              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c"
+            ]
+          },
+          {
+            "query": "Why do live streamed words appear all at once after a long pause behind a web gateway?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 795.05,
+            "retrieved_chunk_ids": [
+              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021"
+            ]
+          },
+          {
+            "query": "Why must we rescale shortened embedding arrays to unit length before saving them?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 949.18,
+            "retrieved_chunk_ids": [
+              "291b7ffc-be74-431d-ae19-f736fe769d1c",
+              "5a63fb8e-2b41-41b8-9b39-63a0f042e909",
+              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
+              "18af901d-d4f8-4faf-a544-2b1e972be973",
+              "3d22d529-1152-4923-8c34-770baf2f705f"
+            ]
+          },
+          {
+            "query": "Which checkout database postmortem set PG_TX_IDLE_CAP=12s on eu-west-shard-04?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 964.28,
+            "retrieved_chunk_ids": [
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "fe32aba3-41eb-481c-90d7-dfcc5e6c24a1",
+              "36968cd9-29e1-4c50-93e2-12472cdbad9b"
+            ]
+          },
+          {
+            "query": "Which Redis hot-key runbook enables a 3-second local L1 micro-cache?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 834.39,
+            "retrieved_chunk_ids": [
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c",
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996",
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
+              "18af901d-d4f8-4faf-a544-2b1e972be973",
+              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3"
+            ]
+          },
+          {
+            "query": "How to prevent narrow document filters from returning fewer rows than LIMIT with pgvector HNSW?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 842.25,
+            "retrieved_chunk_ids": [
+              "3d22d529-1152-4923-8c34-770baf2f705f",
+              "291b7ffc-be74-431d-ae19-f736fe769d1c",
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
+              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3",
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996"
+            ]
+          },
+          {
+            "query": "Preventing idle in transaction database starvation while awaiting slow remote APIs",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 827.52,
+            "retrieved_chunk_ids": [
+              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c",
+              "0a533abc-2154-40f2-acf5-9dafa46f0f77",
+              "95aafceb-4f39-49ea-ac1b-36b6705c8db9",
+              "52cee4bf-8a47-4cee-8705-246bca8ac021",
+              "36968cd9-29e1-4c50-93e2-12472cdbad9b"
+            ]
+          },
+          {
+            "query": "Why does separating Redis increment and expiry risk locking out a user forever?",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 823.35,
+            "retrieved_chunk_ids": [
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41",
+              "18af901d-d4f8-4faf-a544-2b1e972be973",
+              "0ee82f7e-bf67-461c-9b5f-7c7d2583e996",
+              "b67cb595-22c1-43e1-81f4-3e4b1f0f8b9c",
+              "daefe726-3ce0-4f03-b6c0-0d33ec2bd0c3"
+            ]
+          },
+          {
+            "query": "Isolating private tenant answers and preventing Pydantic schema breaks after a deploy",
+            "hit_at_k": true,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0,
+            "first_relevant_rank": 1,
+            "latency_ms": 842.03,
+            "retrieved_chunk_ids": [
+              "18af901d-d4f8-4faf-a544-2b1e972be973",
               "291b7ffc-be74-431d-ae19-f736fe769d1c",
               "3d22d529-1152-4923-8c34-770baf2f705f",
-              "ece3c3e8-120e-46a3-9d7a-4814b3d2625c"
+              "36968cd9-29e1-4c50-93e2-12472cdbad9b",
+              "1b45f4bc-c367-447a-9442-7a6da4bedc41"
             ]
           }
         ]
       }
     ],
-    "hybrid_vs_vector_mrr_delta": 0.0,
-    "hybrid_vs_keyword_mrr_delta": 0.666667
+    "hybrid_vs_vector_mrr_delta": 0.020833,
+    "hybrid_vs_keyword_mrr_delta": 0.036458
   },
   "cache_benchmark": {
     "cold_cache_header": "MISS",
-    "cold_ms": 1972.29,
+    "cold_ms": 4033.27,
     "warm_runs": 5,
     "hits": 5,
-    "warm_avg_ms": 1009.29,
-    "warm_p95_ms": 1143.44,
-    "speedup_x": 1.72
+    "warm_avg_ms": 971.25,
+    "warm_p95_ms": 1057.68,
+    "speedup_x": 3.81
   }
 }

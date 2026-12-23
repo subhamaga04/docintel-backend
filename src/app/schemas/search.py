@@ -22,6 +22,8 @@ class SearchRequest(BaseModel):
     document_ids: list[UUID] | None = Field(default=None, max_length=50)
     vector_weight: float = Field(default=1.0, ge=0.0, le=5.0)
     keyword_weight: float = Field(default=1.0, ge=0.0, le=5.0)
+    rerank: bool = False
+    rerank_candidates: int = Field(default=15, ge=2, le=50)
 
     @field_validator("query")
     @classmethod
@@ -55,6 +57,7 @@ class SearchHit(BaseModel):
     keyword_rank: int | None = None
     vector_similarity: float | None = None
     keyword_score: float | None = None
+    rerank_score: float | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -67,4 +70,5 @@ class SearchResponse(BaseModel):
     total_hits: int
     latency_ms: float
     degraded_to_keyword: bool = False
+    reranked: bool = False
     hits: list[SearchHit]

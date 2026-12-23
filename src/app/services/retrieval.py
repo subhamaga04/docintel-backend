@@ -1,18 +1,25 @@
 import logging
+import re
 import time
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.document import Document, DocumentChunk
 from app.schemas.search import SearchHit, SearchMode
 from app.services.embeddings import EmbeddingError, GeminiEmbeddingClient
+from app.services.llm_client import GeminiClient
+from app.services.reranker import rerank_hits
 
 logger = logging.getLogger("app.retrieval")
+
+_LEXICAL_TOKEN_RE = re.compile(r"[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*")
+_MAX_RELAXED_TOKENS = 24
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,6 +32,40 @@ class RankedCandidate:
     metadata: dict[str, Any]
     rank: int
     raw_score: float
+
+
+def build_relaxed_or_query(query: str) -> str | None:
+    """Builds a safe OR-joined websearch query from distinct tokens for lexical recall fallback."""
+    seen: set[str] = set()
+    tokens: list[str] = []
+    for raw in _LEXICAL_TOKEN_RE.findall(query):
+        lower = raw.lower()
+        if lower == "or" or lower in seen:
+            continue
+        seen.add(lower)
+        tokens.append(raw)
+        if len(tokens) >= _MAX_RELAXED_TOKENS:
+            break
+
+    if len(tokens) < 2:
+        return None
+    return " OR ".join(tokens)
+
+
+async def _enable_filtered_hnsw_iterative_scan(session: AsyncSession) -> bool:
+    """Enables pgvector >=0.8 relaxed iterative HNSW scan inside a savepoint for safe fallback."""
+    if not hasattr(session, "begin_nested"):
+        return False
+    try:
+        async with session.begin_nested():
+            await session.execute(text("SET LOCAL hnsw.iterative_scan = 'relaxed_order'"))
+        return True
+    except SQLAlchemyError as exc:
+        logger.debug(
+            "hnsw_iterative_scan_unavailable",
+            extra={"extra_fields": {"detail": str(exc)[:200]}},
+        )
+        return False
 
 
 def reciprocal_rank_fusion(
@@ -114,6 +155,10 @@ async def search_vector_candidates(
     document_ids: Sequence[uuid.UUID] | None = None,
 ) -> list[RankedCandidate]:
     """Fetches top-N dense semantic candidates ordered by pgvector cosine distance."""
+    iterative_enabled = False
+    if document_ids:
+        iterative_enabled = await _enable_filtered_hnsw_iterative_scan(session)
+
     distance_expr = DocumentChunk.embedding.cosine_distance(list(query_embedding))
 
     stmt = (
@@ -134,7 +179,10 @@ async def search_vector_candidates(
         stmt = stmt.where(DocumentChunk.document_id.in_(list(document_ids)))
 
     stmt = stmt.order_by(distance_expr.asc(), DocumentChunk.id.asc()).limit(limit)
-    rows = (await session.execute(stmt)).all()
+    rows = list((await session.execute(stmt)).all())
+
+    if iterative_enabled and len(rows) > 1:
+        rows.sort(key=lambda row: (float(row.distance), str(row.id)))
 
     candidates: list[RankedCandidate] = []
     for idx, row in enumerate(rows, start=1):
@@ -154,15 +202,15 @@ async def search_vector_candidates(
     return candidates
 
 
-async def search_keyword_candidates(
+async def _run_keyword_query(
     session: AsyncSession,
     *,
-    query: str,
+    query_text: str,
     limit: int,
     document_ids: Sequence[uuid.UUID] | None = None,
-) -> list[RankedCandidate]:
-    """Fetches top-N lexical candidates using GIN-indexed websearch_to_tsquery + ts_rank_cd."""
-    ts_query = func.websearch_to_tsquery("english", query)
+    exclude_chunk_ids: Sequence[uuid.UUID] | None = None,
+) -> list[Any]:
+    ts_query = func.websearch_to_tsquery("english", query_text)
     rank_expr = func.ts_rank_cd(DocumentChunk.search_tsv, ts_query)
 
     stmt = (
@@ -185,11 +233,47 @@ async def search_keyword_candidates(
     if document_ids:
         stmt = stmt.where(DocumentChunk.document_id.in_(list(document_ids)))
 
+    if exclude_chunk_ids:
+        stmt = stmt.where(DocumentChunk.id.not_in(list(exclude_chunk_ids)))
+
     stmt = stmt.order_by(rank_expr.desc(), DocumentChunk.id.asc()).limit(limit)
-    rows = (await session.execute(stmt)).all()
+    return list((await session.execute(stmt)).all())
+
+
+async def search_keyword_candidates(
+    session: AsyncSession,
+    *,
+    query: str,
+    limit: int,
+    document_ids: Sequence[uuid.UUID] | None = None,
+) -> list[RankedCandidate]:
+    """Fetches strict websearch_to_tsquery hits first, then backfills via OR-relaxed fallback."""
+    rows = await _run_keyword_query(
+        session,
+        query_text=query,
+        limit=limit,
+        document_ids=document_ids,
+    )
+
+    if len(rows) < limit:
+        relaxed_query = build_relaxed_or_query(query)
+        if relaxed_query is not None:
+            matched_ids = [row.id for row in rows]
+            extra_rows = await _run_keyword_query(
+                session,
+                query_text=relaxed_query,
+                limit=limit - len(rows),
+                document_ids=document_ids,
+                exclude_chunk_ids=matched_ids or None,
+            )
+            seen_ids = set(matched_ids)
+            for extra in extra_rows:
+                if extra.id not in seen_ids:
+                    seen_ids.add(extra.id)
+                    rows.append(extra)
 
     candidates: list[RankedCandidate] = []
-    for idx, row in enumerate(rows, start=1):
+    for idx, row in enumerate(rows[:limit], start=1):
         candidates.append(
             RankedCandidate(
                 chunk_id=row.id,
@@ -217,8 +301,11 @@ async def hybrid_search(
     document_ids: Sequence[uuid.UUID] | None = None,
     vector_weight: float = 1.0,
     keyword_weight: float = 1.0,
+    rerank: bool = False,
+    rerank_candidates: int = 15,
+    llm_client: GeminiClient | None = None,
 ) -> tuple[list[SearchHit], float, bool]:
-    """Executes dense vector, keyword, or RRF-fused hybrid retrieval with latency tracking."""
+    """Executes dense vector, keyword, or RRF hybrid retrieval with optional reranking."""
     start_time = time.perf_counter()
     degraded_to_keyword = False
 
@@ -256,14 +343,27 @@ async def hybrid_search(
             document_ids=document_ids,
         )
 
+    should_rerank = rerank and llm_client is not None
+    fusion_limit = max(top_k, rerank_candidates) if should_rerank else top_k
+
     hits = reciprocal_rank_fusion(
         vector_candidates=vector_candidates,
         keyword_candidates=keyword_candidates,
         rrf_k=rrf_k,
         vector_weight=effective_vector_weight,
         keyword_weight=1.0 if degraded_to_keyword else effective_keyword_weight,
-        top_k=top_k,
+        top_k=fusion_limit,
     )
 
+    if should_rerank and llm_client is not None and len(hits) > 1:
+        if hasattr(session, "rollback"):
+            await session.rollback()
+        hits, _rerank_applied = await rerank_hits(
+            llm_client=llm_client,
+            query=query,
+            hits=hits,
+            top_k=top_k,
+        )
+
     elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
-    return hits, elapsed_ms, degraded_to_keyword
+    return hits[:top_k], elapsed_ms, degraded_to_keyword
