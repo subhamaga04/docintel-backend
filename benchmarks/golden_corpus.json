@@ -1,0 +1,106 @@
+{
+  "documents": [
+    {
+      "slug": "pg-pool-hygiene",
+      "title": "Runbook: PostgreSQL Async Pool Hygiene",
+      "content": "When an async FastAPI endpoint runs a SELECT query via SQLAlchemy, PostgreSQL opens an implicit transaction immediately. If the handler then awaits a slow external HTTP call without ending that transaction, the connection remains stuck in an idle-in-transaction state. Under concurrent uploads, this exhausts the asyncpg pool and triggers incident code ERR_POOL_4092. Always call session.rollback() or close the read unit before issuing remote API requests, and size pool_size plus max_overflow across all Uvicorn workers so total sockets stay under max_connections."
+    },
+    {
+      "slug": "pgvector-hnsw-tuning",
+      "title": "Guide: pgvector HNSW Indexing & Filtered Recall",
+      "content": "pgvector HNSW builds a multi-layer proximity graph controlled at creation time by m=16 and ef_construction=64. To avoid blocking live writes during schema upgrades, run CREATE INDEX CONCURRENTLY inside an Alembic autocommit_block(). At query time, standard HNSW applies WHERE predicates after scanning hnsw.ef_search global neighbors, causing recall collapse on narrow filters. On pgvector 0.8+, set SET LOCAL hnsw.iterative_scan = relaxed_order inside the transaction and avoid wrapping cosine distance in arithmetic expressions inside ORDER BY."
+    },
+    {
+      "slug": "pgbouncer-tx-pooling",
+      "title": "Runbook: PgBouncer Transaction Pooling with asyncpg",
+      "content": "Deploying asyncpg behind Neon or PgBouncer in transaction pooling mode breaks server-side prepared statement caching because backend sockets rotate between transactions, raising incident signature ERR_PGB_STMT_812 (DuplicatePreparedStatementError). Fix this by setting statement_cache_size=0 in create_async_engine connect_args. Never issue session-level SET commands on pooled connections; always scope runtime knobs with SET LOCAL so settings reset automatically at commit or rollback."
+    },
+    {
+      "slug": "redis-lua-ratelimit",
+      "title": "Architecture: Atomic Redis Rate Limiting & Fail-Open",
+      "content": "Separating Redis INCR and EXPIRE into two network calls creates a crash window where keys lose their TTL and permanently lock out clients. Register an atomic Lua script via register_script so Redis executes EVALSHA in a single round-trip and recovers automatically from ERR_REDIS_NOSCRIPT_77 after restarts. Isolate large response caches from small rate-limit counters so LRU eviction never resets quotas. Wrap Redis calls with tight socket timeouts and fail-open exception handling so cache outages do not cascade into API downtime."
+    },
+    {
+      "slug": "sse-proxy-streaming",
+      "title": "Guide: Reverse-Proxy Safe SSE Token Streaming",
+      "content": "Reverse proxies such as Nginx and Cloudflare buffer small chunked responses by default, causing streamed tokens to freeze and arrive in a single burst. StreamingResponse endpoints must emit Cache-Control: no-cache, no-transform and X-Accel-Buffering: no headers, along with periodic SSE comment keep-alives to avoid 60-second idle gateway disconnects. Check request.is_disconnected() inside the generator loop to stop upstream generation early, and never retry an LLM call after the first token has been flushed."
+    },
+    {
+      "slug": "pdf-worker-offloading",
+      "title": "Runbook: Event-Loop Protection for Document Parsing",
+      "content": "FastAPI runs coroutines on a single asyncio event loop per worker process. Synchronous CPU-heavy PDF decoding inside an async route stalls that thread, causing Kubernetes liveness probes to time out even when host CPU utilization looks low. Offload short parsing jobs with asyncio.to_thread and move multi-megabyte OCR workloads to a Redis-backed background queue returning HTTP 202 Accepted with job status polling. Strip null bytes before SHA-256 hashing so PostgreSQL UTF-8 inserts never fail with error code ERR_UTF8_NUL_00."
+    },
+    {
+      "slug": "matryoshka-embeddings",
+      "title": "Spec: Asymmetric Matryoshka Embedding Pipeline",
+      "content": "Truncating 3072-dimensional Matryoshka embeddings down to 768 dimensions shrinks vector storage and HNSW memory footprints by four times, but slicing off trailing components breaks unit vector norm. Every truncated vector must be manually L2-normalized before persistence so cosine distance and dot-product ranking stay mathematically aligned. Use asymmetric task types: RETRIEVAL_DOCUMENT with titles during ingestion and RETRIEVAL_QUERY at search time to bridge short user questions and long declarative passages."
+    },
+    {
+      "slug": "cache-versioning-stampede",
+      "title": "Architecture: Deterministic LLM Cache Versioning",
+      "content": "Caching deterministic temperature-zero generations requires canonical JSON serialization with sorted keys and tenant-scoped namespaces so separate API keys never share private responses. Include a prompt and schema version hash inside the SHA-256 digest so deploying a new Pydantic output field never triggers validation crashes on stale entries. Guard hot expired keys against thundering-herd cost spikes using a short-TTL Redis NX lock (singleflight) and randomized TTL jitter."
+    }
+  ],
+  "queries": [
+    {
+      "category": "lexical",
+      "query": "ERR_POOL_4092",
+      "expected_doc_slugs": ["pg-pool-hygiene"]
+    },
+    {
+      "category": "lexical",
+      "query": "ERR_PGB_STMT_812 statement_cache_size",
+      "expected_doc_slugs": ["pgbouncer-tx-pooling"]
+    },
+    {
+      "category": "lexical",
+      "query": "ERR_REDIS_NOSCRIPT_77 EVALSHA",
+      "expected_doc_slugs": ["redis-lua-ratelimit"]
+    },
+    {
+      "category": "lexical",
+      "query": "ERR_UTF8_NUL_00",
+      "expected_doc_slugs": ["pdf-worker-offloading"]
+    },
+    {
+      "category": "semantic",
+      "query": "Why do health checks freeze when a single endpoint runs heavy local parsing?",
+      "expected_doc_slugs": ["pdf-worker-offloading"]
+    },
+    {
+      "category": "semantic",
+      "query": "How do I stop forty simultaneous callers from duplicating the same expensive model call when a cached answer expires?",
+      "expected_doc_slugs": ["cache-versioning-stampede"]
+    },
+    {
+      "category": "semantic",
+      "query": "Why do live streamed words appear all at once after a long pause behind a web gateway?",
+      "expected_doc_slugs": ["sse-proxy-streaming"]
+    },
+    {
+      "category": "semantic",
+      "query": "Why must we rescale shortened embedding arrays to unit length before saving them?",
+      "expected_doc_slugs": ["matryoshka-embeddings"]
+    },
+    {
+      "category": "hybrid",
+      "query": "How to prevent narrow document filters from returning fewer rows than LIMIT with pgvector HNSW?",
+      "expected_doc_slugs": ["pgvector-hnsw-tuning"]
+    },
+    {
+      "category": "hybrid",
+      "query": "Preventing idle in transaction database starvation while awaiting slow remote APIs",
+      "expected_doc_slugs": ["pg-pool-hygiene"]
+    },
+    {
+      "category": "hybrid",
+      "query": "Why does separating Redis increment and expiry risk locking out a user forever?",
+      "expected_doc_slugs": ["redis-lua-ratelimit"]
+    },
+    {
+      "category": "hybrid",
+      "query": "Isolating private tenant answers and preventing Pydantic schema breaks after a deploy",
+      "expected_doc_slugs": ["cache-versioning-stampede"]
+    }
+  ]
+}
